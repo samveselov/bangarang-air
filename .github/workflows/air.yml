@@ -1,0 +1,38 @@
+# Раз в час читает открытые данные airquality.am и сохраняет показания и историю по дням в ветку data.
+name: Air
+on:
+  schedule:
+    - cron: '23 * * * *' # GitHub может запустить позже или пропустить час
+  push:
+    branches: [main]
+    paths: [air.py, addons.json, LICENSE-DATA.md, .github/workflows/air.yml]
+  workflow_dispatch:
+concurrency: air
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Чужие данные читаются в шаге, у которого нет ключа к репозиторию
+      - name: Read the air
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" code
+          mkdir new
+          cp code/addons.json new/
+          cp code/LICENSE-DATA.md new/LICENSE.md # лицензия данных лежит рядом с данными
+          curl -fsS -m 60 -o new/air-yerevan-days.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data/air-yerevan-days.json" || rm -f new/air-yerevan-days.json
+          timeout 120 python3 code/air.py --data new || echo '::warning::The source did not answer, the previous reading stays'
+      - name: Save to the data branch
+        env:
+          REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          # В новом репозитории ветки data ещё нет: первый запуск её создаёт
+          git clone --quiet --depth 1 --branch data "$REPO" data || { git init --quiet --initial-branch data data; git -C data remote add origin "$REPO"; }
+          cp new/* data/
+          cd data
+          git add .
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m "$(date -u +%FT%RZ)"
+          git push --quiet origin data

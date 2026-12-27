@@ -1,0 +1,20 @@
+[
+ {
+  "id": "air-yerevan",
+  "kind": "air",
+  "now": "air-yerevan.json",
+  "history": "air-yerevan-days.json",
+  "title": {
+   "en": "Air in Yerevan",
+   "ru": "Воздух в Ереване",
+   "hy": "Օդը Երևանում",
+   "fr": "L’air à Erevan"
+  },
+  "about": {
+   "en": "Air quality now and its history by day",
+   "ru": "Качество воздуха сейчас и история по дням",
+   "hy": "Օդի որակը հիմա և պատմությունն ըստ օրերի",
+   "fr": "Qualité de l’air actuelle et historique par jour"
+  }
+ }
+]
