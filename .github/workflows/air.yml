@@ -1,8 +1,10 @@
-# Раз в 6 часов читает открытые данные airquality.am и сохраняет показания и историю по дням в ветку data.
+# Раз в 3 часа читает открытые данные airquality.am и сохраняет показания и историю по дням в ветку data.
 name: Air
 on:
   schedule:
-    - cron: '23 3,9,15,21 * * *' # 7:23, 13:23, 19:23 и 1:23 по Еревану; GitHub может запустить позже или пропустить
+    # GitHub пропускает большую часть запусков, поэтому они стоят с запасом, каждые 20 минут. Пора ли идти к источнику, решает air.py:
+    # не раньше чем через 3 часа после прошлых показаний, остальные запуски кончаются сразу
+    - cron: '11,31,51 * * * *'
   push:
     branches: [main]
     paths: [air.py, addons.json, LICENSE-DATA.md, .github/workflows/air.yml]
@@ -22,7 +24,12 @@ jobs:
           mkdir new
           cp code/addons.json new/
           cp code/LICENSE-DATA.md new/LICENSE.md # лицензия данных лежит рядом с данными
-          curl -fsS -m 60 -o new/air-yerevan-days.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data/air-yerevan-days.json" || rm -f new/air-yerevan-days.json
+          # Прошлые файлы: по ним видно, пора ли. Ветки data ещё нет (код 2): собираем с нуля. Не открылась: к источнику не идём, попробует следующий запуск
+          found=0; git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY" data > /dev/null || found=$?
+          if [ $found != 2 ]; then
+            git clone --quiet --depth 1 --branch data "https://github.com/$GITHUB_REPOSITORY" old || { echo '::warning::The data branch did not open, the next run will try again'; exit 0; }
+            cp old/air-*.json new/
+          fi
           timeout 120 python3 code/air.py --data new || echo '::warning::The source did not answer, the previous reading stays'
       - name: Save to the data branch
         env:
