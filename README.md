@@ -1,6 +1,6 @@
 # bangarang-air
 
-Air quality in Yerevan in two small files: the last reading, collected about once an hour, and the history by day since February 2019.
+Air quality in Yerevan in two small files: the last reading, collected about every six hours, and the history by day since February 2019.
 
 This is the data of an optional add-on for the currency converter [bangarang exchange](https://github.com/samveselov/bangarang-exchange). To see the air in the app, tap the gear, then Add-ons, and turn on "Air in Yerevan". You need version 2.9 or newer. The converter works without it.
 
@@ -31,9 +31,9 @@ The files are in the [`data`](https://github.com/samveselov/bangarang-air/tree/d
 
 ## Good to know
 
-- The collection is planned for every hour, but GitHub may start it late or skip an hour. Always look at the time in the file.
+- The collection is planned for 7:23, 13:23, 19:23 and 1:23 Yerevan time, but GitHub may start it late or skip one. Always look at the time in the file.
 - If AirQuality.am does not answer, the previous reading stays, with its own time.
-- To spare the source, the schedule reads the last reading once an hour, and the big file with all days usually once a day, when a new day is ready.
+- To spare the source, the schedule reads the last reading every six hours, and the big file with all days usually once a day, when a new day is ready.
 - The index for past days is counted from PM2.5 on the US EPA scale of 2024.
 - The data are for information only and are not medical advice.
 - This project is not connected with AirQuality.am. If you represent it and something here is wrong, please [open an issue](https://github.com/samveselov/bangarang-air/issues).

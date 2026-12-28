@@ -1,8 +1,8 @@
-# Раз в час читает открытые данные airquality.am и сохраняет показания и историю по дням в ветку data.
+# Раз в 6 часов читает открытые данные airquality.am и сохраняет показания и историю по дням в ветку data.
 name: Air
 on:
   schedule:
-    - cron: '23 * * * *' # GitHub может запустить позже или пропустить час
+    - cron: '23 3,9,15,21 * * *' # 7:23, 13:23, 19:23 и 1:23 по Еревану; GitHub может запустить позже или пропустить
   push:
     branches: [main]
     paths: [air.py, addons.json, LICENSE-DATA.md, .github/workflows/air.yml]
